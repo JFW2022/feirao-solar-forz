@@ -133,6 +133,8 @@ const StepCard = ({ step, badge, text }: StepCardProps) => (
   </div>
 );
 
+const DEFAULT_VIDEO_URL = '/videos/forz-vsl.mp4';
+
 export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
   const [showVideo, setShowVideo] = useState(false);
 
@@ -148,7 +150,7 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showVideo, closeVideo]);
 
-  const videoUrl = import.meta.env.VITE_VIDEO_URL?.trim() || '';
+  const videoUrl = import.meta.env.VITE_VIDEO_URL?.trim() || DEFAULT_VIDEO_URL;
   const isDirectMp4 =
     videoUrl.endsWith('.mp4') ||
     videoUrl.endsWith('.webm') ||
@@ -258,18 +260,29 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
             <span>ASSISTA AO VÍDEO E ENTENDA O PROCESSO</span>
           </div>
 
-          {/* Player do Vídeo / Card 3:4 Vertical */}
+          {/* Player do Vídeo / Card 9:16 Vertical */}
           <button
             type="button"
             onClick={openVideo}
             aria-label="Assistir ao vídeo explicativo do Mega Feirão Solar 12/12"
-            className="group relative block aspect-[3/4] w-full max-w-[290px] cursor-pointer overflow-hidden rounded-3xl border-4 border-[#041026] bg-[#041026] shadow-2xl transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0066FF] sm:max-w-[330px] md:max-w-[380px]"
+            className="group relative block aspect-[9/16] w-full max-w-[270px] cursor-pointer overflow-hidden rounded-3xl border-4 border-[#041026] bg-[#041026] shadow-2xl transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0066FF] sm:max-w-[300px] md:max-w-[320px]"
           >
-            <img
-              src="/images/video-cover.jpg"
-              alt="FORZ Energia Solar - Como funciona o Feirão"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            {isDirectMp4 ? (
+              <video
+                src={`${videoUrl}#t=0.5`}
+                poster="/images/video-cover.jpg"
+                muted
+                playsInline
+                preload="metadata"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            ) : (
+              <img
+                src="/images/video-cover.jpg"
+                alt="FORZ Energia Solar - Como funciona o Feirão"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            )}
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#041026]/35 transition-colors group-hover:bg-[#041026]/45">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#FFB800] shadow-xl transition-transform duration-300 group-hover:scale-110">
                 <svg
@@ -322,8 +335,8 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
 
           {/* Container vertical restrito por largura e altura (formato 9:16 Erro-Zero) */}
           <div
-            className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#041026] shadow-2xl"
-            style={{ width: 'min(90vw, 400px)', height: 'min(80vh, 680px)' }}
+            className="relative overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl"
+            style={{ width: 'min(90vw, 405px)', height: 'min(82vh, 720px)' }}
             onClick={(e) => e.stopPropagation()}
           >
             {videoUrl ? (
@@ -333,7 +346,7 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
                   controls
                   autoPlay
                   playsInline
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <iframe
