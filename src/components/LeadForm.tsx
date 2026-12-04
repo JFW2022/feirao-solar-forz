@@ -16,7 +16,7 @@ const DEFAULT_GROUP_URL =
   'https://chat.whatsapp.com/FN38VBBRq8jD0mxsNpZMcU?s=cl&p=i&iam=2';
 
 export function LeadForm({ selectedBillRange, onSuccess }: LeadFormProps) {
-  const [iframeHeight, setIframeHeight] = useState<number>(420);
+  const [iframeHeight, setIframeHeight] = useState<number>(430);
   const [submitted, setSubmitted] = useState(false);
 
   const groupUrlEnv = import.meta.env.VITE_WHATSAPP_GROUP_URL?.trim();
@@ -131,7 +131,7 @@ export function LeadForm({ selectedBillRange, onSuccess }: LeadFormProps) {
           height={iframeHeight}
           style={{ border: 0, height: `${iframeHeight}px` }}
           loading="eager"
-          title="LP VSL - FEIRÃO SOLAR - FORZ ENERGIA"
+          title="Formulário FEIRÃO SOLAR - FORZ ENERGIA"
           className="block w-full transition-[height] duration-200"
         />
       </div>

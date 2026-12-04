@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowRight, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowRight, Play, Volume2, VolumeX, X, Maximize2 } from 'lucide-react';
 
 interface VideoModalSectionProps {
   onGoToForm: () => void;
@@ -138,11 +138,12 @@ const DEFAULT_VIDEO_URL = '/videos/forz-vsl.mp4';
 export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
   const slotRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const userMutedRef = useRef(false);
+  const dismissedRef = useRef(false);
 
-  const [isSlotVisible, setIsSlotVisible] = useState(true);
-  const [hasScrolled, setHasScrolled] = useState(false);
+  const [isSlotVisible, setIsSlotVisible] = useState(false);
   const [dismissedFloating, setDismissedFloating] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
 
   const videoUrl = import.meta.env.VITE_VIDEO_URL?.trim() || DEFAULT_VIDEO_URL;
   const isDirectMp4 =
@@ -150,7 +151,58 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
     videoUrl.endsWith('.webm') ||
     videoUrl.includes('.mp4?');
 
-  // Detecta se o bloco original do vídeo está visível na tela
+  // Tenta iniciar já com áudio ativado; se o navegador bloquear antes do 1º clique,
+  // inicia no mudo e libera o som automaticamente na primeira interação na página.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !isDirectMp4) return;
+
+    let cancelled = false;
+
+    const tryAutoplayWithSound = async () => {
+      try {
+        video.muted = false;
+        await video.play();
+        if (!cancelled) setIsMuted(false);
+      } catch {
+        video.muted = true;
+        if (!cancelled) setIsMuted(true);
+        video.play().catch(() => {});
+      }
+    };
+
+    tryAutoplayWithSound();
+
+    const unlockAudioOnFirstInteraction = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-video-control="true"]')) return;
+      if (userMutedRef.current || dismissedRef.current) return;
+      const v = videoRef.current;
+      if (!v) return;
+      if (v.muted) {
+        v.muted = false;
+        setIsMuted(false);
+      }
+      if (v.paused) {
+        v.play().catch(() => {});
+      }
+    };
+
+    window.addEventListener('pointerdown', unlockAudioOnFirstInteraction, {
+      once: true,
+    });
+    window.addEventListener('keydown', unlockAudioOnFirstInteraction, {
+      once: true,
+    });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('pointerdown', unlockAudioOnFirstInteraction);
+      window.removeEventListener('keydown', unlockAudioOnFirstInteraction);
+    };
+  }, [isDirectMp4]);
+
+  // Detecta se a seção original com o player grande está visível na tela
   useEffect(() => {
     const slotEl = slotRef.current;
     if (!slotEl || typeof IntersectionObserver === 'undefined') return;
@@ -166,29 +218,43 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
     return () => observer.disconnect();
   }, []);
 
-  // Acompanha rolagem abaixo da dobra principal (sem cobrir o botão do topo)
-  useEffect(() => {
-    const handleScroll = () => {
-      setHasScrolled(window.scrollY > 240);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const toggleMute = useCallback((e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
     const nextMuted = !video.muted;
     video.muted = nextMuted;
+    userMutedRef.current = nextMuted;
     setIsMuted(nextMuted);
     if (video.paused) {
       video.play().catch(() => {});
     }
   }, []);
 
-  const isFloating = !isSlotVisible && hasScrolled && !dismissedFloating;
+  const handleDismissFloating = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    dismissedRef.current = true;
+    setDismissedFloating(true);
+  }, []);
+
+  // Ao clicar no vídeo flutuante, ativa o som e rola suavemente para o player grande na 2ª dobra
+  const handleFloatingClick = useCallback(() => {
+    const video = videoRef.current;
+    if (video) {
+      video.muted = false;
+      userMutedRef.current = false;
+      setIsMuted(false);
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
+    }
+    const target = slotRef.current || document.getElementById('como-funciona');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, []);
+
+  const isFloating = !isSlotVisible && !dismissedFloating;
 
   return (
     <section
@@ -300,9 +366,15 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
             className="relative aspect-[9/16] w-full max-w-[300px] rounded-3xl bg-[#041026]/10 sm:max-w-[340px] lg:max-w-[380px]"
           >
             <div
+              onClick={isFloating ? handleFloatingClick : undefined}
+              title={
+                isFloating
+                  ? 'Clique para ampliar e ir direto para o vídeo'
+                  : undefined
+              }
               className={
                 isFloating
-                  ? 'fixed bottom-3 right-3 z-40 aspect-[9/16] w-[156px] overflow-hidden rounded-2xl border-2 border-[#FFB800] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-all duration-300 sm:bottom-5 sm:right-5 sm:w-[210px] lg:w-[250px]'
+                  ? 'group fixed bottom-3 right-3 z-40 aspect-[9/16] w-[148px] cursor-pointer overflow-hidden rounded-2xl border-2 border-[#FFB800] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-all duration-300 hover:scale-[1.02] sm:bottom-5 sm:right-5 sm:w-[210px] lg:w-[250px]'
                   : 'absolute inset-0 overflow-hidden rounded-3xl border-4 border-[#041026] bg-black shadow-2xl transition-all duration-300'
               }
             >
@@ -312,13 +384,11 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
                   src={videoUrl}
                   poster="/images/video-cover.jpg"
                   autoPlay
-                  muted
                   loop
                   playsInline
                   controls={!isFloating}
-                  onClick={isFloating ? toggleMute : undefined}
                   preload="auto"
-                  className={`h-full w-full object-contain ${isFloating ? 'cursor-pointer' : ''}`}
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <iframe
@@ -330,36 +400,51 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
                 />
               )}
 
-              {/* Controles rápidos sobrepostos (Ativar Som e Fechar Flutuante) */}
+              {/* Controles rápidos sobrepostos no player flutuante */}
               {isDirectMp4 && isFloating && (
                 <>
                   <button
                     type="button"
-                    onClick={() => setDismissedFloating(true)}
+                    data-video-control="true"
+                    onClick={handleDismissFloating}
                     aria-label="Minimizar vídeo flutuante"
                     className="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-white shadow transition-colors hover:bg-black"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    aria-label={isMuted ? 'Ativar som do vídeo' : 'Silenciar vídeo'}
-                    className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded-full bg-[#FFB800] px-2.5 py-1 text-[10px] font-black uppercase text-[#041026] shadow-md transition-transform hover:scale-105"
-                  >
-                    {isMuted ? (
-                      <>
-                        <VolumeX className="h-3 w-3" />
-                        <span>Som</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 className="h-3 w-3" />
-                        <span>Ativo</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="pointer-events-none absolute inset-x-1.5 bottom-1.5 z-10 flex items-center justify-between gap-1">
+                    <button
+                      type="button"
+                      data-video-control="true"
+                      onClick={toggleMute}
+                      aria-label={
+                        isMuted ? 'Ativar som do vídeo' : 'Silenciar vídeo'
+                      }
+                      className={`pointer-events-auto flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black uppercase shadow-md transition-transform hover:scale-105 ${
+                        isMuted
+                          ? 'animate-pulse bg-[#FFB800] text-[#041026]'
+                          : 'bg-[#041026]/85 text-[#FFB800] border border-[#FFB800]/50'
+                      }`}
+                    >
+                      {isMuted ? (
+                        <>
+                          <VolumeX className="h-3 w-3" />
+                          <span>Ativar som</span>
+                        </>
+                      ) : (
+                        <>
+                          <Volume2 className="h-3 w-3" />
+                          <span>Som</span>
+                        </>
+                      )}
+                    </button>
+
+                    <span className="flex items-center gap-1 rounded-full bg-black/75 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                      <Maximize2 className="h-2.5 w-2.5 text-[#FFB800]" />
+                      <span className="hidden sm:inline">Expandir</span>
+                    </span>
+                  </div>
                 </>
               )}
 
@@ -367,11 +452,12 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
               {isDirectMp4 && !isFloating && isMuted && (
                 <button
                   type="button"
+                  data-video-control="true"
                   onClick={toggleMute}
-                  className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-full border border-[#FFB800]/80 bg-[#041026]/95 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FFB800] shadow-lg backdrop-blur-sm transition-transform hover:scale-105"
+                  className="absolute right-2.5 top-2.5 z-10 flex animate-pulse items-center gap-1.5 rounded-full border border-[#FFB800]/80 bg-[#041026]/95 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FFB800] shadow-lg backdrop-blur-sm transition-transform hover:scale-105"
                 >
                   <VolumeX className="h-3.5 w-3.5" />
-                  <span>Som</span>
+                  <span>Ativar Som</span>
                 </button>
               )}
             </div>

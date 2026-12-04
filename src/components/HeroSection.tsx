@@ -76,8 +76,8 @@ export function HeroSection({
       {/* Carrossel infinito preenchendo TODA a seção Hero */}
       <InfiniteCarousel />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 lg:pr-[260px] xl:pr-[270px]">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Lado Esquerdo: Apenas Logo + Relógio + Texto Oficial */}
           <div className="flex min-w-0 flex-col items-start justify-center gap-6 text-left lg:col-span-6">
             {/* Logo Oficial FORZ */}
