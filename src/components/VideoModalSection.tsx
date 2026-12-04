@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect } from 'react';
-import { ArrowRight, CheckCircle2, Play } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { ArrowRight, Play, Volume2, VolumeX, X } from 'lucide-react';
 
 interface VideoModalSectionProps {
   onGoToForm: () => void;
@@ -136,25 +136,59 @@ const StepCard = ({ step, badge, text }: StepCardProps) => (
 const DEFAULT_VIDEO_URL = '/videos/forz-vsl.mp4';
 
 export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
-  const [showVideo, setShowVideo] = useState(false);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-  const openVideo = useCallback(() => setShowVideo(true), []);
-  const closeVideo = useCallback(() => setShowVideo(false), []);
-
-  useEffect(() => {
-    if (!showVideo) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeVideo();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showVideo, closeVideo]);
+  const [isSlotVisible, setIsSlotVisible] = useState(true);
+  const [hasScrolled, setHasScrolled] = useState(false);
+  const [dismissedFloating, setDismissedFloating] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
 
   const videoUrl = import.meta.env.VITE_VIDEO_URL?.trim() || DEFAULT_VIDEO_URL;
   const isDirectMp4 =
     videoUrl.endsWith('.mp4') ||
     videoUrl.endsWith('.webm') ||
     videoUrl.includes('.mp4?');
+
+  // Detecta se o bloco original do vídeo está visível na tela
+  useEffect(() => {
+    const slotEl = slotRef.current;
+    if (!slotEl || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsSlotVisible(entry.isIntersecting);
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(slotEl);
+    return () => observer.disconnect();
+  }, []);
+
+  // Acompanha rolagem abaixo da dobra principal (sem cobrir o botão do topo)
+  useEffect(() => {
+    const handleScroll = () => {
+      setHasScrolled(window.scrollY > 240);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const toggleMute = useCallback((e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+    const nextMuted = !video.muted;
+    video.muted = nextMuted;
+    setIsMuted(nextMuted);
+    if (video.paused) {
+      video.play().catch(() => {});
+    }
+  }, []);
+
+  const isFloating = !isSlotVisible && hasScrolled && !dismissedFloating;
 
   return (
     <section
@@ -252,7 +286,7 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
           </div>
         </div>
 
-        {/* Direita - Card de Vídeo Vertical 3:4 (Padrão exato Erro-Zero) */}
+        {/* Direita - Player Inline 9:16 que roda direto e acompanha a rolagem */}
         <div className="flex w-full flex-1 flex-col items-center justify-center gap-4">
           {/* Acima do vídeo */}
           <div className="flex items-center gap-2 rounded-full bg-[#003882] px-4 py-2 text-xs font-black uppercase tracking-wider text-[#FFB800] shadow-md">
@@ -260,45 +294,88 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
             <span>ASSISTA AO VÍDEO E ENTENDA O PROCESSO</span>
           </div>
 
-          {/* Player do Vídeo / Card 9:16 Vertical */}
-          <button
-            type="button"
-            onClick={openVideo}
-            aria-label="Assistir ao vídeo explicativo do Mega Feirão Solar 12/12"
-            className="group relative block aspect-[9/16] w-full max-w-[270px] cursor-pointer overflow-hidden rounded-3xl border-4 border-[#041026] bg-[#041026] shadow-2xl transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0066FF] sm:max-w-[300px] md:max-w-[320px]"
+          {/* Slot fixo que reserva o espaço no layout (sem salto de altura ao flutuar) */}
+          <div
+            ref={slotRef}
+            className="relative aspect-[9/16] w-full max-w-[270px] rounded-3xl bg-[#041026]/10 sm:max-w-[300px] md:max-w-[320px]"
           >
-            {isDirectMp4 ? (
-              <video
-                src={`${videoUrl}#t=0.5`}
-                poster="/images/video-cover.jpg"
-                muted
-                playsInline
-                preload="metadata"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            ) : (
-              <img
-                src="/images/video-cover.jpg"
-                alt="FORZ Energia Solar - Como funciona o Feirão"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            )}
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#041026]/35 transition-colors group-hover:bg-[#041026]/45">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#FFB800] shadow-xl transition-transform duration-300 group-hover:scale-110">
-                <svg
-                  className="ml-1 h-7 w-8"
-                  viewBox="0 0 32 36"
-                  fill="none"
-                  aria-hidden="true"
+            <div
+              className={
+                isFloating
+                  ? 'fixed bottom-3 right-3 z-40 aspect-[9/16] w-[132px] overflow-hidden rounded-2xl border-2 border-[#FFB800] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-all duration-300 sm:bottom-5 sm:right-5 sm:w-[190px]'
+                  : 'absolute inset-0 overflow-hidden rounded-3xl border-4 border-[#041026] bg-black shadow-2xl transition-all duration-300'
+              }
+            >
+              {isDirectMp4 ? (
+                <video
+                  ref={videoRef}
+                  src={videoUrl}
+                  poster="/images/video-cover.jpg"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  controls={!isFloating}
+                  onClick={isFloating ? toggleMute : undefined}
+                  preload="auto"
+                  className={`h-full w-full object-contain ${isFloating ? 'cursor-pointer' : ''}`}
+                />
+              ) : (
+                <iframe
+                  src={videoUrl}
+                  className="h-full w-full"
+                  allow="autoplay; encrypted-media"
+                  allowFullScreen
+                  title="FORZ Energia Solar - Como funciona o Feirão"
+                />
+              )}
+
+              {/* Controles rápidos sobrepostos (Ativar Som e Fechar Flutuante) */}
+              {isDirectMp4 && isFloating && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setDismissedFloating(true)}
+                    aria-label="Minimizar vídeo flutuante"
+                    className="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-white shadow transition-colors hover:bg-black"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    aria-label={isMuted ? 'Ativar som do vídeo' : 'Silenciar vídeo'}
+                    className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded-full bg-[#FFB800] px-2.5 py-1 text-[10px] font-black uppercase text-[#041026] shadow-md transition-transform hover:scale-105"
+                  >
+                    {isMuted ? (
+                      <>
+                        <VolumeX className="h-3 w-3" />
+                        <span>Som</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3 w-3" />
+                        <span>Ativo</span>
+                      </>
+                    )}
+                  </button>
+                </>
+              )}
+
+              {/* Selo compacto de áudio no canto superior direito enquanto estiver no card principal no mudo */}
+              {isDirectMp4 && !isFloating && isMuted && (
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-full border border-[#FFB800]/80 bg-[#041026]/95 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FFB800] shadow-lg backdrop-blur-sm transition-transform hover:scale-105"
                 >
-                  <path d="M32 18L0 36V0L32 18Z" fill="#041026" />
-                </svg>
-              </div>
-              <span className="mt-4 rounded-full bg-[#041026]/85 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-                Toque para assistir
-              </span>
+                  <VolumeX className="h-3.5 w-3.5" />
+                  <span>Som</span>
+                </button>
+              )}
             </div>
-          </button>
+          </div>
 
           {/* Botão abaixo do vídeo */}
           <button
@@ -313,110 +390,6 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
           </button>
         </div>
       </div>
-
-      {/* Video Modal - Estrutura fiel ao Erro-Zero */}
-      {showVideo && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-          onClick={closeVideo}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Vídeo explicativo Feirão FORZ Energia Solar"
-        >
-          {/* Botão Fechar - topo direito sempre visível */}
-          <button
-            type="button"
-            onClick={closeVideo}
-            aria-label="Fechar vídeo"
-            className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-2xl font-bold text-white transition-colors hover:bg-white/40 sm:right-6 sm:top-6"
-          >
-            ✕
-          </button>
-
-          {/* Container vertical restrito por largura e altura (formato 9:16 Erro-Zero) */}
-          <div
-            className="relative overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl"
-            style={{ width: 'min(90vw, 405px)', height: 'min(82vh, 720px)' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {videoUrl ? (
-              isDirectMp4 ? (
-                <video
-                  src={videoUrl}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <iframe
-                  src={videoUrl}
-                  className="h-full w-full"
-                  allow="autoplay; encrypted-media"
-                  allowFullScreen
-                  title="FORZ Energia Solar - Como funciona o Feirão"
-                />
-              )
-            ) : (
-              /* Apresentação vertical interativa caso o link final do vídeo ainda esteja sendo carregado */
-              <div className="flex h-full w-full flex-col justify-between bg-[#041026] p-6 text-white">
-                <div>
-                  <img
-                    src="/images/feirao-do-ano.jpg"
-                    alt="Feirão do Ano FORZ"
-                    className="h-44 w-full rounded-xl object-cover shadow-md"
-                  />
-                  <h3 className="mt-5 font-display text-2xl font-black text-white">
-                    Feirão FORZ em 1 Minuto
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                    Aproveite o maior feirão de energia solar de Goiás e DF com
-                    condições inéditas:
-                  </p>
-                  <ul className="mt-4 space-y-2.5 text-sm font-medium text-slate-100">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFB800]" />
-                      15% OFF direto no projeto do Feirão
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFB800]" />
-                      Parcelas em até 120x menores que a conta atual
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFB800]" />
-                      Homologação Equatorial GO e Neoenergia DF
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFB800]" />
-                      Mais de 700 clientes atendidos com garantia total
-                    </li>
-                  </ul>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeVideo();
-                    onGoToForm();
-                  }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFB800] px-4 py-3.5 text-sm font-black uppercase text-[#041026] transition-colors hover:bg-[#ffc933]"
-                >
-                  Garantir minha vaga no Grupo VIP
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={closeVideo}
-            className="mt-4 text-sm font-semibold text-white/75 transition-colors hover:text-white"
-          >
-            ← Voltar para a página
-          </button>
-        </div>
-      )}
     </section>
   );
 }
