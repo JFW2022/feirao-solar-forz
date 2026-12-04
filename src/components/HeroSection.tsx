@@ -71,7 +71,7 @@ export function HeroSection({
   return (
     <section
       id="topo"
-      className="relative flex min-h-[820px] items-center overflow-hidden bg-[#041026] py-8 sm:py-12 lg:py-16"
+      className="relative flex min-h-[640px] items-center overflow-hidden bg-[#041026] py-10 sm:py-14 lg:min-h-[680px] lg:py-16"
     >
       {/* Carrossel infinito preenchendo TODA a seção Hero */}
       <InfiniteCarousel />

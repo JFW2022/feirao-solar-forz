@@ -35,9 +35,9 @@ export default function App() {
     const formEl = document.getElementById('formulario-feirao');
     if (formEl) {
       formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const firstInput = formEl.querySelector('input');
-      if (firstInput) {
-        setTimeout(() => firstInput.focus(), 450);
+      const firstAction = formEl.querySelector<HTMLElement>('a, button, input');
+      if (firstAction) {
+        setTimeout(() => firstAction.focus(), 450);
       }
     }
   }, []);
