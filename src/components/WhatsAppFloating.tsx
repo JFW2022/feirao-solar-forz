@@ -13,14 +13,15 @@ export function WhatsAppFloating({ isVisible, lead }: WhatsAppFloatingProps) {
   // REGRA ESTRITA DO PLANO: Somente visível após o preenchimento do formulário
   if (!isVisible) return null;
 
-  const text = lead
-    ? `Olá equipe FORZ! Me chamo ${lead.nome} (${lead.cidade}/${lead.estado}). Acabei de enviar o formulário do Feirão Solar (conta de ${lead.valorContaLuz}) e gostaria de atendimento imediato.`
-    : 'Olá equipe FORZ! Acabei de me cadastrar no Feirão de Energia Solar e gostaria de atendimento.';
+  const text =
+    lead && lead.nome.trim()
+      ? `Olá equipe FORZ! Me chamo ${lead.nome} (${lead.cidade}/${lead.estado}). Acabei de enviar o formulário do Feirão Solar${lead.valorContaLuz ? ` (conta de ${lead.valorContaLuz})` : ''} e gostaria de atendimento imediato.`
+      : 'Olá equipe FORZ! Acabei de me cadastrar no Mega Feirão Solar 12/12 e gostaria de atendimento.';
 
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 animate-bounce [animation-duration:3s]">
+    <div className="fixed bottom-4 left-4 z-40 animate-bounce [animation-duration:3s] sm:bottom-5 sm:left-5">
       <a
         href={href}
         target="_blank"

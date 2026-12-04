@@ -297,12 +297,12 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
           {/* Slot fixo que reserva o espaço no layout (sem salto de altura ao flutuar) */}
           <div
             ref={slotRef}
-            className="relative aspect-[9/16] w-full max-w-[270px] rounded-3xl bg-[#041026]/10 sm:max-w-[300px] md:max-w-[320px]"
+            className="relative aspect-[9/16] w-full max-w-[300px] rounded-3xl bg-[#041026]/10 sm:max-w-[340px] lg:max-w-[380px]"
           >
             <div
               className={
                 isFloating
-                  ? 'fixed bottom-3 right-3 z-40 aspect-[9/16] w-[132px] overflow-hidden rounded-2xl border-2 border-[#FFB800] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-all duration-300 sm:bottom-5 sm:right-5 sm:w-[190px]'
+                  ? 'fixed bottom-3 right-3 z-40 aspect-[9/16] w-[156px] overflow-hidden rounded-2xl border-2 border-[#FFB800] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-all duration-300 sm:bottom-5 sm:right-5 sm:w-[210px] lg:w-[250px]'
                   : 'absolute inset-0 overflow-hidden rounded-3xl border-4 border-[#041026] bg-black shadow-2xl transition-all duration-300'
               }
             >

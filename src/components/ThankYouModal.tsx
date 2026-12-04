@@ -41,7 +41,8 @@ export function ThankYouModal({ lead, onClose }: ThankYouModalProps) {
 
   if (!lead) return null;
 
-  const firstName = lead.nome.split(' ')[0];
+  const firstName = lead.nome.trim() ? lead.nome.trim().split(' ')[0] : '';
+  const hasLocation = Boolean(lead.cidade.trim() && lead.estado);
 
   const groupUrlEnv = import.meta.env.VITE_WHATSAPP_GROUP_URL?.trim();
 
@@ -52,7 +53,9 @@ export function ThankYouModal({ lead, onClose }: ThankYouModalProps) {
       : DEFAULT_GROUP_URL;
 
   const directSpecialistHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Olá equipe FORZ! Me chamo ${lead.nome}, sou de ${lead.cidade} (${lead.estado}). Preenchi a simulação do Feirão com conta média de ${lead.valorContaLuz} e gostaria de falar com um especialista sobre o parcelamento em até 120x.`
+    firstName && hasLocation
+      ? `Olá equipe FORZ! Me chamo ${lead.nome}, sou de ${lead.cidade} (${lead.estado}). Preenchi a simulação do Feirão${lead.valorContaLuz ? ` com conta média de ${lead.valorContaLuz}` : ''} e gostaria de falar com um especialista sobre o parcelamento em até 120x.`
+      : 'Olá equipe FORZ! Acabei de preencher o cadastro do Mega Feirão Solar 12/12 e gostaria de falar com um especialista sobre as condições exclusivas.'
   )}`;
 
   return (
@@ -84,16 +87,29 @@ export function ThankYouModal({ lead, onClose }: ThankYouModalProps) {
           id="modal-sucesso-titulo"
           className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl"
         >
-          Cadastro confirmado, {firstName}!
+          {firstName ? `Cadastro confirmado, ${firstName}!` : 'Cadastro confirmado!'}
         </h3>
 
         <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
-          Recebemos sua solicitação para{' '}
-          <strong className="text-white">
-            {lead.cidade}/{lead.estado}
-          </strong>{' '}
-          (faixa de{' '}
-          <strong className="text-[#FFB800]">{lead.valorContaLuz}</strong>).
+          {hasLocation ? (
+            <>
+              Recebemos sua solicitação para{' '}
+              <strong className="text-white">
+                {lead.cidade}/{lead.estado}
+              </strong>
+              {lead.valorContaLuz ? (
+                <>
+                  {' '}
+                  (faixa de{' '}
+                  <strong className="text-[#FFB800]">{lead.valorContaLuz}</strong>
+                  )
+                </>
+              ) : null}
+              .{' '}
+            </>
+          ) : (
+            <>Recebemos seus dados com sucesso. </>
+          )}
           Seu direito aos <strong className="text-white">15% OFF</strong> e
           condição em <strong className="text-white">até 120x</strong> já está
           pré-reservado.
