@@ -186,18 +186,19 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
       if (v.paused) {
         v.play().catch(() => {});
       }
+      window.removeEventListener('pointerdown', unlockAudioOnFirstInteraction);
+      window.removeEventListener('touchend', unlockAudioOnFirstInteraction);
+      window.removeEventListener('keydown', unlockAudioOnFirstInteraction);
     };
 
-    window.addEventListener('pointerdown', unlockAudioOnFirstInteraction, {
-      once: true,
-    });
-    window.addEventListener('keydown', unlockAudioOnFirstInteraction, {
-      once: true,
-    });
+    window.addEventListener('pointerdown', unlockAudioOnFirstInteraction);
+    window.addEventListener('touchend', unlockAudioOnFirstInteraction);
+    window.addEventListener('keydown', unlockAudioOnFirstInteraction);
 
     return () => {
       cancelled = true;
       window.removeEventListener('pointerdown', unlockAudioOnFirstInteraction);
+      window.removeEventListener('touchend', unlockAudioOnFirstInteraction);
       window.removeEventListener('keydown', unlockAudioOnFirstInteraction);
     };
   }, [isDirectMp4]);
@@ -387,6 +388,10 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
                   loop
                   playsInline
                   controls={!isFloating}
+                  onVolumeChange={(e) => {
+                    const v = e.currentTarget;
+                    setIsMuted(v.muted || v.volume === 0);
+                  }}
                   preload="auto"
                   className="h-full w-full object-contain"
                 />
@@ -421,7 +426,7 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
                       aria-label={
                         isMuted ? 'Ativar som do vídeo' : 'Silenciar vídeo'
                       }
-                      className={`pointer-events-auto flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black uppercase shadow-md transition-transform hover:scale-105 ${
+                      className={`pointer-events-auto flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[9px] font-black uppercase shadow-md transition-transform hover:scale-105 sm:px-2.5 sm:text-[10px] ${
                         isMuted
                           ? 'animate-pulse bg-[#FFB800] text-[#041026]'
                           : 'bg-[#041026]/85 text-[#FFB800] border border-[#FFB800]/50'
@@ -435,7 +440,7 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
                       ) : (
                         <>
                           <Volume2 className="h-3 w-3" />
-                          <span>Som</span>
+                          <span>Desativar som</span>
                         </>
                       )}
                     </button>
@@ -448,16 +453,32 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
                 </>
               )}
 
-              {/* Selo compacto de áudio no canto superior direito enquanto estiver no card principal no mudo */}
-              {isDirectMp4 && !isFloating && isMuted && (
+              {/* Botão sempre visível no card principal para ativar ou desativar o som */}
+              {isDirectMp4 && !isFloating && (
                 <button
                   type="button"
                   data-video-control="true"
                   onClick={toggleMute}
-                  className="absolute right-2.5 top-2.5 z-10 flex animate-pulse items-center gap-1.5 rounded-full border border-[#FFB800]/80 bg-[#041026]/95 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FFB800] shadow-lg backdrop-blur-sm transition-transform hover:scale-105"
+                  aria-label={
+                    isMuted ? 'Ativar som do vídeo' : 'Desativar som do vídeo'
+                  }
+                  className={`absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider shadow-lg backdrop-blur-sm transition-transform hover:scale-105 ${
+                    isMuted
+                      ? 'animate-pulse border-[#FFB800] bg-[#FFB800] text-[#041026]'
+                      : 'border-[#FFB800]/70 bg-[#041026]/90 text-[#FFB800]'
+                  }`}
                 >
-                  <VolumeX className="h-3.5 w-3.5" />
-                  <span>Ativar Som</span>
+                  {isMuted ? (
+                    <>
+                      <VolumeX className="h-3.5 w-3.5" />
+                      <span>Ativar som</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5" />
+                      <span>Desativar som</span>
+                    </>
+                  )}
                 </button>
               )}
             </div>
