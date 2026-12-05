@@ -143,7 +143,7 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
 
   const [isSlotVisible, setIsSlotVisible] = useState(false);
   const [dismissedFloating, setDismissedFloating] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
 
   const videoUrl = import.meta.env.VITE_VIDEO_URL?.trim() || DEFAULT_VIDEO_URL;
   const isDirectMp4 =
@@ -163,7 +163,7 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
       try {
         video.muted = false;
         await video.play();
-        if (!cancelled) setIsMuted(false);
+        if (!cancelled) setIsMuted(video.muted || video.volume === 0);
       } catch {
         video.muted = true;
         if (!cancelled) setIsMuted(true);
