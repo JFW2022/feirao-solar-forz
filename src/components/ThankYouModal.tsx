@@ -55,7 +55,7 @@ export function ThankYouModal({ lead, onClose }: ThankYouModalProps) {
   const directSpecialistHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     firstName && hasLocation
       ? `Olá equipe FORZ! Me chamo ${lead.nome}, sou de ${lead.cidade} (${lead.estado}). Preenchi a simulação do Feirão${lead.valorContaLuz ? ` com conta média de ${lead.valorContaLuz}` : ''} e gostaria de falar com um especialista sobre o parcelamento em até 120x.`
-      : 'Olá equipe FORZ! Acabei de preencher o cadastro do Mega Feirão Solar 12/12 e gostaria de falar com um especialista sobre as condições exclusivas.'
+      : 'Olá equipe FORZ! Acabei de preencher o cadastro do Mega Feirão Solar 15/12 e gostaria de falar com um especialista sobre as condições exclusivas.'
   )}`;
 
   return (

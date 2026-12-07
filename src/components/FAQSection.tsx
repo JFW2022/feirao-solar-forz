@@ -8,9 +8,9 @@ interface FAQItem {
 
 const FAQ_ITEMS: FAQItem[] = [
   {
-    question: 'Como funciona o Mega Feirão Solar 12/12 e por que as vagas são limitadas?',
+    question: 'Como funciona o Mega Feirão Solar 15/12 e por que as vagas são limitadas?',
     answer:
-      'O Mega Feirão Solar 12/12 é uma janela promocional exclusiva da FORZ Energia Solar em parceria direta com fabricantes globais de módulos Tier-1 e instituições financeiras. Negociamos lotes em grande escala para garantir até 15% de desconto real e carência de até 120 dias para o primeiro pagamento. Como os lotes promocionais têm cota máxima de equipamentos homologados, o link para garantir as condições será liberado exclusivamente no Grupo VIP silencioso do WhatsApp no dia 12/12.',
+      'O Mega Feirão Solar 15/12 é uma janela promocional exclusiva da FORZ Energia Solar em parceria direta com fabricantes globais de módulos Tier-1 e instituições financeiras. Negociamos lotes em grande escala para garantir até 15% de desconto real e carência de até 120 dias para o primeiro pagamento. Como os lotes promocionais têm cota máxima de equipamentos homologados, o link para garantir as condições será liberado exclusivamente no Grupo VIP silencioso do WhatsApp no dia 15/12.',
   },
   {
     question: 'Como funciona o parcelamento em até 120x sem entrada e com até 120 dias de carência?',
@@ -25,7 +25,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: 'Quanto tempo demora para meu sistema estar funcionando e gerando economia?',
     answer:
-      'No Mega Feirão Solar 12/12 assumimos o compromisso formal de entrega ágil: seu sistema funcionando no prazo máximo de 30 dias. A instalação física no telhado leva apenas de 2 a 3 dias, e a equipe técnica da FORZ cuida de 100% da parte burocrática, vistorias e homologação documental junto à Equatorial GO ou Neoenergia DF.',
+      'No Mega Feirão Solar 15/12 assumimos o compromisso formal de entrega ágil: seu sistema funcionando no prazo máximo de 30 dias. A instalação física no telhado leva apenas de 2 a 3 dias, e a equipe técnica da FORZ cuida de 100% da parte burocrática, vistorias e homologação documental junto à Equatorial GO ou Neoenergia DF.',
   },
   {
     question: 'O sistema de energia solar funciona em dias chuvosos ou nublados?',

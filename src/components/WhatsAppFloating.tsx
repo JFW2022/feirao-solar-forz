@@ -16,7 +16,7 @@ export function WhatsAppFloating({ isVisible, lead }: WhatsAppFloatingProps) {
   const text =
     lead && lead.nome.trim()
       ? `Olá equipe FORZ! Me chamo ${lead.nome} (${lead.cidade}/${lead.estado}). Acabei de enviar o formulário do Feirão Solar${lead.valorContaLuz ? ` (conta de ${lead.valorContaLuz})` : ''} e gostaria de atendimento imediato.`
-      : 'Olá equipe FORZ! Acabei de me cadastrar no Mega Feirão Solar 12/12 e gostaria de atendimento.';
+      : 'Olá equipe FORZ! Acabei de me cadastrar no Mega Feirão Solar 15/12 e gostaria de atendimento.';
 
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 

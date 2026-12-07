@@ -19,8 +19,8 @@ function CountdownBadge() {
 
   useEffect(() => {
     const calculateTime = () => {
-      // Data oficial: 12/12/2026 às 09h00 (Horário de Brasília UTC-3)
-      const target = new Date('2026-12-12T09:00:00-03:00').getTime();
+      // Data oficial: 15/12/2026 às 09h00 (Horário de Brasília UTC-3)
+      const target = new Date('2026-12-15T09:00:00-03:00').getTime();
       const now = new Date().getTime();
       const difference = Math.max(0, target - now);
 
@@ -47,7 +47,7 @@ function CountdownBadge() {
     <div className="inline-flex flex-col gap-2 rounded-2xl border border-[#FFB800]/40 bg-[#041026]/90 px-4 py-3 shadow-md backdrop-blur-md">
       <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#FFB800]">
         <Clock className="h-4 w-4 shrink-0 text-[#FFB800]" />
-        <span>O Mega Feirão Solar 12/12 começa em:</span>
+        <span>O Mega Feirão Solar 15/12 começa em:</span>
       </div>
       <div className="flex items-center gap-1.5 font-mono text-sm font-black text-white sm:text-base">
         <span className="rounded bg-[#003882] px-2 py-1">{timeLeft.days}d</span>
@@ -98,7 +98,7 @@ export function HeroSection({
             <h1 className="font-display text-4xl font-black uppercase leading-[1.08] tracking-tight text-white drop-shadow-xl sm:text-5xl lg:text-6xl xl:text-7xl">
               MEGA FEIRÃO <br />
               <span className="text-[#FFB800]">SOLAR FORZ</span> <br />
-              <span className="text-[#38BDF8]">12/12</span>
+              <span className="text-[#38BDF8]">15/12</span>
             </h1>
           </div>
 

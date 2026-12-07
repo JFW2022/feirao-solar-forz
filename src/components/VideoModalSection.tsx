@@ -269,7 +269,7 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
             Passo a Passo Oficial
           </span>
           <h2 className="font-display text-3xl font-black tracking-tight text-[#041026] sm:text-4xl lg:text-5xl">
-            Como vai funcionar o Mega Feirão Solar 12/12
+            Como vai funcionar o Mega Feirão Solar 15/12
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
             Siga os 4 passos simples abaixo para garantir as condições do nosso feirão:
@@ -301,8 +301,8 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
               <ArrowHorizontal direction="left" />
               <StepCard
                 step="Passo 03"
-                badge="Liberação no dia 12/12"
-                text="No dia 12, dia do mega feirão, vamos liberar exclusivamente no grupo os lotes com até 15% OFF."
+                badge="Liberação no dia 15/12"
+                text="No dia 15, dia do mega feirão, vamos liberar exclusivamente no grupo os lotes com até 15% OFF."
               />
             </div>
 
@@ -333,8 +333,8 @@ export function VideoModalSection({ onGoToForm }: VideoModalSectionProps) {
             <ArrowDown align="center" />
             <StepCard
               step="Passo 03"
-              badge="Liberação no dia 12/12"
-              text="No dia 12, dia do mega feirão, vamos liberar exclusivamente no grupo os lotes com até 15% OFF."
+              badge="Liberação no dia 15/12"
+              text="No dia 15, dia do mega feirão, vamos liberar exclusivamente no grupo os lotes com até 15% OFF."
             />
             <ArrowDown align="center" />
             <StepCard

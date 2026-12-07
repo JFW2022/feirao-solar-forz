@@ -11,7 +11,7 @@ const BENEFITS = [
     tag: 'Condição Especial',
     title: 'Até 15% de Desconto Real',
     description:
-      'Desconto real e exclusivo para quem estiver no Grupo VIP Mega Feirão Solar 12/12, com condições válidas para projetos em todo GO e DF.',
+      'Desconto real e exclusivo para quem estiver no Grupo VIP Mega Feirão Solar 15/12, com condições válidas para projetos em todo GO e DF.',
   },
   {
     icon: CalendarClock,

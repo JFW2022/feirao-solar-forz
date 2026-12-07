@@ -18,7 +18,7 @@ export function Footer({ onCtaClick }: { onCtaClick: () => void }) {
 
           <div className="flex flex-col items-start gap-3 md:items-end">
             <p className="text-xs font-bold uppercase tracking-wider text-[#FFB800]">
-              Mega Feirão Solar 12/12 • Até 15% OFF • Até 120x S/ Entrada
+              Mega Feirão Solar 15/12 • Até 15% OFF • Até 120x S/ Entrada
             </p>
             <button
               type="button"

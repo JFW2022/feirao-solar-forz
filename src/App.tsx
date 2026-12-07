@@ -70,7 +70,7 @@ export default function App() {
           onFormSuccess={handleFormSuccess}
         />
 
-        {/* 2ª Dobra: Como Funciona o Mega Feirão Solar 12/12 + VSL */}
+        {/* 2ª Dobra: Como Funciona o Mega Feirão Solar 15/12 + VSL */}
         <VideoModalSection onGoToForm={scrollToForm} />
 
         {/* 3ª Dobra: Simulador de Economia Instantâneo */}

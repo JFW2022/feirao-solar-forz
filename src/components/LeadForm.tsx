@@ -79,7 +79,7 @@ export function LeadForm({ selectedBillRange, onSuccess }: LeadFormProps) {
           concessionaria: 'Equatorial GO / Neoenergia DF',
           valorContaLuz: selectedBillRange || '',
           tipoImovel: 'Residencial',
-          campanha: 'Mega Feirão Solar 12/12',
+          campanha: 'Mega Feirão Solar 15/12',
           condicaoFeirao:
             'Até 15% OFF + Até 120x S/ Entrada + Até 120 dias de carência',
           utm: captureUtmParams(),
