@@ -104,7 +104,7 @@ export function HeroSection({
 
           {/* Lado Direito: Formulário Suspenso sobre o Carrossel Infinito da Seção */}
           <div className="relative min-w-0 lg:col-span-6">
-            <div className="mx-auto w-full max-w-xl shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)]">
+            <div className="mx-auto w-full max-w-xl">
               <LeadForm
                 selectedBillRange={selectedBillRange}
                 onSuccess={onFormSuccess}
