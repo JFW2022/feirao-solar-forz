@@ -1,61 +1,34 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { LeadPayload } from '../types/lead';
-import { captureUtmParams } from '../utils/utm';
 
 interface LeadFormProps {
   selectedBillRange?: string;
   onSuccess?: (payload: LeadPayload) => void;
 }
 
-const ELPHANT_FORM_URL = 'https://app.elphantcrm.com/f/sqxhi8iy';
-const ELPHANT_ORIGIN = 'https://app.elphantcrm.com';
-const ELPHANT_FORM_CODE = 'sqxhi8iy';
+const ELPHANT_EMBED_SCRIPT = 'https://app.elphantcrm.com/f/sqxhi8iy/embed.js';
 
 export function LeadForm({ selectedBillRange }: LeadFormProps) {
-  const [iframeHeight, setIframeHeight] = useState<number>(720);
-
-  const iframeSrc = useMemo(() => {
-    const utms = captureUtmParams();
-    const search = new URLSearchParams();
-
-    Object.entries(utms).forEach(([key, value]) => {
-      if (value) search.set(key, value);
-    });
-
-    if (typeof window !== 'undefined' && window.location.search) {
-      const raw = new URLSearchParams(window.location.search);
-      ['gbraid', 'wbraid'].forEach((extraKey) => {
-        const val = raw.get(extraKey);
-        if (val) search.set(extraKey, val);
-      });
-    }
-
-    const qs = search.toString();
-    return qs ? `${ELPHANT_FORM_URL}?${qs}` : ELPHANT_FORM_URL;
-  }, []);
+  const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      const data = event.data || {};
-      if (
-        event.origin !== ELPHANT_ORIGIN ||
-        data.source !== 'elphantcrm' ||
-        data.form !== ELPHANT_FORM_CODE
-      ) {
-        return;
-      }
+    const host = hostRef.current;
+    if (!host) return;
 
-      if (
-        data.type === 'elphantcrm:lead-form:resize' &&
-        typeof data.height === 'number' &&
-        Number.isFinite(data.height)
-      ) {
-        setIframeHeight(Math.max(360, Math.ceil(data.height)));
+    // Garante que embed.js encontre o host no DOM após a montagem do React
+    if (host.querySelector('iframe')) return;
+
+    const script = document.createElement('script');
+    script.src = ELPHANT_EMBED_SCRIPT;
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
       }
+      host.innerHTML = '';
     };
-
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
   }, []);
 
   return (
@@ -69,16 +42,7 @@ export function LeadForm({ selectedBillRange }: LeadFormProps) {
         </div>
       )}
 
-      <iframe
-        id="elphantcrm-lead-form-sqxhi8iy"
-        src={iframeSrc}
-        width="100%"
-        height={iframeHeight}
-        style={{ border: 0, display: 'block', height: `${iframeHeight}px` }}
-        loading="eager"
-        title="Formulário FEIRÃO SOLAR - FORZ ENERGIA"
-        className="w-full bg-transparent transition-[height] duration-200"
-      />
+      <div ref={hostRef} data-elphantcrm-form="sqxhi8iy" />
     </div>
   );
 }
